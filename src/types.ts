@@ -55,6 +55,8 @@ export interface PixelPlacement {
   normal: Vec3;
   /** Schedule unit this pixel belongs to. Array order is data order. */
   unit: string;
+  /** Controller output that drives it, from 0. Default 0. */
+  output?: number;
 }
 
 /** One line of the instrument schedule, as declared by a fixture. */

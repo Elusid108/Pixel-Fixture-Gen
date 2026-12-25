@@ -4,6 +4,7 @@ import { hiveWallUI } from '../modules/hive-wall/ui';
 import { lineaUI } from '../modules/linea/ui';
 import { miniRigUI } from '../modules/mini-rig/ui';
 import { pixelChainUI } from '../modules/pixel-chain/ui';
+import { skadisWallUI } from '../modules/skadis-wall/ui';
 import { strutNodeUI } from '../modules/strut-node/ui';
 import type { SystemUI } from './ui';
 
@@ -16,6 +17,7 @@ export const SYSTEM_UIS: Record<string, SystemUI> = {
   'facet-wall': facetWallUI,
   'column-stack': columnStackUI,
   'pixel-chain': pixelChainUI,
+  'skadis-wall': skadisWallUI,
 };
 
 export function getUI(id: string): SystemUI {

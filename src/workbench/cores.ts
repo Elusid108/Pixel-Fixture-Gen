@@ -4,6 +4,7 @@ import { hiveWallCore } from '../modules/hive-wall/system';
 import { lineaCore } from '../modules/linea/system';
 import { miniRigCore } from '../modules/mini-rig/system';
 import { pixelChainCore } from '../modules/pixel-chain/system';
+import { skadisWallCore } from '../modules/skadis-wall/system';
 import { strutNodeCore } from '../modules/strut-node/system';
 import type { PlannedSystem, SystemCore } from './system';
 
@@ -13,9 +14,9 @@ import type { PlannedSystem, SystemCore } from './system';
  * store, auto-build, drawing engine and check:geom pick them up.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const SYSTEM_CORES: SystemCore<any>[] = [strutNodeCore, hiveWallCore, lineaCore, miniRigCore, facetWallCore, columnStackCore, pixelChainCore];
+export const SYSTEM_CORES: SystemCore<any>[] = [strutNodeCore, hiveWallCore, lineaCore, miniRigCore, facetWallCore, columnStackCore, pixelChainCore, skadisWallCore];
 
-/** Systems on the drawing board (none right now: M1–M7 are all built). */
+/** Systems on the drawing board (none right now: M1–M8 are all built). */
 export const PLANNED_SYSTEMS: PlannedSystem[] = [];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -44,8 +44,8 @@ const sq = (cx: number, cy: number, h: number): Vec2[] => [
 const inOrOn = (p: Vec2, loop: Vec2[]) => pointInPolygon(p, loop) || distToPolygon(p, loop) < 1e-6;
 
 describe('M-series registration', () => {
-  it('registers M1–M7 with a UI each, and nothing left on the drawing board', () => {
-    expect(SYSTEM_CORES.map((c) => c.code).sort()).toEqual(['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7']);
+  it('registers M1–M8 with a UI each, and nothing left on the drawing board', () => {
+    expect(SYSTEM_CORES.map((c) => c.code).sort()).toEqual(['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8']);
     expect(PLANNED_SYSTEMS).toHaveLength(0);
     for (const c of SYSTEM_CORES) expect(SYSTEM_UIS[c.id]).toBeDefined();
   });
@@ -71,6 +71,7 @@ describe('M-series registration', () => {
     expect(adapters('mini-rig')).toContain('paths');
     expect(adapters('hive-wall')).toContain('regions');
     expect(adapters('facet-wall')).toContain('regions');
+    expect(adapters('skadis-wall')).toEqual(['paths', 'regions']);
     expect(canGenerate(getCore('column-stack'))).toBe(false);
   });
 });
