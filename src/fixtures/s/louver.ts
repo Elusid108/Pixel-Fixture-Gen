@@ -1,9 +1,11 @@
 import type { Manifold } from 'manifold-3d';
 import { FIT_PARAMS, seatOf, sideOf } from '../../fit';
 import { Geo, type P2 } from '../../geom/geo';
+import { basis } from '../../geom/vec';
 import { apply, applyDir, mul, Rx, Ry, Rz, T } from '../../geom/mat';
 import { getPixel } from '../../pixels/library';
 import { socketCutter } from '../../pixels/sockets';
+import { MOUNT_PARAMS, onSkadis, skadisMount } from '../../skadis/mount';
 import type { FixtureDef, PartSpec, PixelPlacement, Vec3 } from '../../types';
 import { layFlat, num, str } from '../util';
 
@@ -33,6 +35,7 @@ export const louver: FixtureDef = {
     { key: 'angle', label: 'Louver angle', type: 'number', default: 30, min: 15, max: 45, step: 5, unit: '°', group: 'Shape', help: 'Steeper hides the pixels from below and throws the glow down.' },
     { key: 'width', label: 'Width', type: 'number', default: 90, min: 70, max: 120, step: 5, unit: 'mm', group: 'Shape' },
     { key: 'depth', label: 'Louver depth', type: 'number', default: 40, min: 30, max: 55, step: 1, unit: 'mm', group: 'Shape' },
+    ...MOUNT_PARAMS,
     ...FIT_PARAMS,
   ],
   build(ctx, params) {
@@ -154,6 +157,22 @@ export const louver: FixtureDef = {
       });
     }
 
+    // The blades sit just off the plate, so there is no room for a stud's head: key and glue.
+    const mount = onSkadis(params)
+      ? skadisMount(g, params, {
+          keyholes: [-1, 1].map((s) => [s * (W / 2 - 12), H - hc - 30]),
+          floor: bt,
+          outline: [[-Wp / 2, 0], [Wp / 2, 0], [Wp / 2, H], [-Wp / 2, H]],
+          headed: false,
+          at: mul(M, basis([-1, 0, 0], [0, 0, 1], [0, 1, 0])),
+          out: [0, -1, 0],
+        })
+      : null;
+    if (mount) {
+      parts.push(...mount.parts);
+      warnings.push(...mount.warnings);
+    }
+
     /* ---------- Pixels in data order: down wash, cells bottom to top, up wash ---------- */
     // Wash runs go left to right as you face the sconce, which is -x in sconce coords.
     const pixels: PixelPlacement[] = [];
@@ -177,13 +196,13 @@ export const louver: FixtureDef = {
         { title: 'Lay the strip', parts: ['housing'], hardware: `${pixel.name}: ${n} px${nw > 0 ? ` + 2 × ${nw} px` : ''}`, note: `Cell run up the plate channel${nw > 0 ? ', wash runs in the caps. Jumper them through the lead holes' : ''}. Data in at the bottom.` },
         ...(nw > 0 ? [{ title: 'Wash lenses', parts: ['wash-lens'], hardware: 'CA glue', note: 'One into each cap rebate, over the run.' }] : []),
         { title: 'Fit the cassette', parts: ['cassette', 'housing'], hardware: 'CA glue', note: 'Cheeks into the back-plate grooves, blades sloping down and out.' },
-        { title: 'Hang it', hardware: '2 screws + plugs, 4 mm shank', note: 'Cable from the wall box through the entry under the stack. Keyholes: head in, slide down.' },
+        ...(mount?.parts.length ? mount.steps : [{ title: 'Hang it', hardware: '2 screws + plugs, 4 mm shank', note: 'Cable from the wall box through the entry under the stack. Keyholes: head in, slide down.' }]),
       ],
       schedule,
       hardware: [
         { item: 'WLED controller (ESP32)', qty: 1, note: 'In the wall box or remote; cable enters behind the stack' },
         { item: 'Hook-up wire, 3-core', qty: 0.3, note: 'metres, jumpers between the three runs' },
-        { item: 'Screws + plugs for the keyholes', qty: 2, note: '4 mm shank' },
+        ...(mount?.parts.length ? mount.hardware : [{ item: 'Screws + plugs for the keyholes', qty: 2, note: '4 mm shank' }]),
         { item: 'CA glue', qty: 1, note: 'Cheeks into the back-plate grooves' },
       ],
       warnings,

@@ -95,7 +95,7 @@ export function Inspector() {
   const values = resolveParams(def, stored);
 
   const groups = new Map<string, ParamSpec[]>();
-  for (const p of def.params.filter((x) => !x.hidden && x.type !== 'json')) groups.set(p.group ?? 'Settings', [...(groups.get(p.group ?? 'Settings') ?? []), p]);
+  for (const p of def.params.filter((x) => !x.hidden && x.type !== 'json' && (!x.when || values[x.when.key] === x.when.value))) groups.set(p.group ?? 'Settings', [...(groups.get(p.group ?? 'Settings') ?? []), p]);
 
   return (
     <aside className="inspector" aria-label="Fixture parameters">

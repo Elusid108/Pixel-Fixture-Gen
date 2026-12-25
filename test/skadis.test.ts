@@ -1,5 +1,7 @@
 import type { ManifoldToplevel } from 'manifold-3d';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { getFixture } from '../src/fixtures/registry';
+import { resolveParams } from '../src/fixtures/util';
 import { Geo } from '../src/geom/geo';
 import { inArena, loadManifold, makeCtx } from '../src/geom/manifold';
 import { T } from '../src/geom/mat';
@@ -96,5 +98,37 @@ describe('SKÅDIS hook', () => {
   it('warns when there is no room behind the board', () => {
     expect(hookDims(d, 0.4).warnings).toEqual([]);
     expect(hookDims({ ...d, rear: 3 }, 0.4).warnings[0]).toContain('behind the board');
+  });
+});
+
+describe('SKÅDIS mounts on catalogue fixtures', () => {
+  const cases: [string, Params][] = [
+    ...['1', '2', '3'].map((rings) => ['hive', { rings }] as [string, Params]),
+    ['hive', { rings: '1', pitch: 22 }],
+    ['louver-sconce', {}],
+    ['louver-sconce', { cells: 6, width: 70 }],
+    ['litho-relight', { detail: 1.5 }],
+    ['litho-relight', { detail: 1.5, grid: 'nodes' }],
+  ];
+  it.each(cases)('%s %o: plate and hooks clear every part', (id, extra) => {
+    inArena(wasm, () => {
+      const ctx = makeCtx(wasm);
+      const g = new Geo(ctx);
+      const def = getFixture(id);
+      const plain = def.build(ctx, resolveParams(def, extra));
+      const r = def.build(ctx, resolveParams(def, { ...extra, mount: 'skadis' }));
+      expect(r.parts.map((p) => p.id)).toEqual([...plain.parts.map((p) => p.id), 'skadis-plate', 'skadis-hook']);
+      const placed = r.parts.flatMap((p) => p.instances.map((m) => ({ id: p.id, solid: g.place(p.solid, m) })));
+      for (const a of placed.filter((x) => x.id.startsWith('skadis'))) {
+        for (const b of placed) if (a !== b) expect(a.solid.intersect(b.solid).volume(), `${a.id} × ${b.id}`).toBeLessThan(0.05);
+      }
+      const plate = r.parts.find((p) => p.id === 'skadis-plate')!;
+      expect(plate.solid.decompose()).toHaveLength(1);
+      expect(plate.solid.boundingBox().min[2]).toBeCloseTo(0, 6);
+      // The plate touches the fixture's back, and its studs reach into the shell.
+      const shell = placed[id === 'litho-relight' && extra.grid ? plain.parts.findIndex((p) => p.id === 'back') : 0].solid;
+      const p = placed.find((x) => x.id === 'skadis-plate')!.solid;
+      expect(p.minGap(shell, 5)).toBeLessThan(0.01);
+    });
   });
 });

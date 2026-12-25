@@ -4,6 +4,7 @@ import { Geo } from '../../geom/geo';
 import { apply, applyDir, mul, Rx, T } from '../../geom/mat';
 import { getPixel } from '../../pixels/library';
 import { socketCutter } from '../../pixels/sockets';
+import { MOUNT_PARAMS, onSkadis, skadisMount } from '../../skadis/mount';
 import type { FixtureDef, Mat4, PartSpec, PixelPlacement } from '../../types';
 import { decodeImage, imageFrom, type GrayImage } from '../image';
 import { num, str } from '../util';
@@ -85,6 +86,7 @@ export const litho: FixtureDef = {
     { key: 'thick', label: 'Darkest thickness', type: 'number', default: 3.2, min: 2.4, max: 4, step: 0.1, unit: 'mm', group: 'Lithophane' },
     { key: 'detail', label: 'Mesh step', type: 'number', default: 0.8, min: 0.5, max: 1.5, step: 0.1, unit: 'mm', group: 'Lithophane', help: 'Finer is sharper but slower. The picture itself is stored at up to 256 px.' },
     { key: 'baffle', label: 'Baffle depth', type: 'number', default: 25, min: 15, max: 40, step: 1, unit: 'mm', group: 'Box', help: 'Deeper cells blend more evenly; shallower cells read as sharper squares.' },
+    ...MOUNT_PARAMS,
     ...FIT_PARAMS,
   ],
   build(ctx, params) {
@@ -213,6 +215,22 @@ export const litho: FixtureDef = {
       parts.push({ id: 'back', name: 'Back box', role: 'body', solid: back, instances: [mul(Mp, T(0, 0, -backDepth))], explode: ex(-1.4), note: 'Glue or screw to the tray. Hides the node bodies.' });
     }
 
+    // Strip trays have the baffle right behind the keyholes, so those plates key in and glue.
+    const mount = onSkadis(params)
+      ? skadisMount(g, params, {
+          keyholes: [-1, 1].map((s) => [s * G * 0.3, G * 0.32]),
+          floor: isStrip ? tf : 3,
+          outline: [[-outer / 2, -outer / 2], [outer / 2, -outer / 2], [outer / 2, outer / 2], [-outer / 2, outer / 2]],
+          headed: !isStrip,
+          at: mul(Mp, T(0, 0, -backDepth)),
+          out: fwd,
+        })
+      : null;
+    if (mount) {
+      parts.push(...mount.parts);
+      warnings.push(...mount.warnings);
+    }
+
     /* ---------- Pixels: serpentine from bottom-left, read at the picture face ---------- */
     const pixels: PixelPlacement[] = [];
     for (let r = 0; r < n; r++) {
@@ -246,7 +264,7 @@ export const litho: FixtureDef = {
         { title: 'Lithophane', parts: ['lithophane'], note: 'Relief down onto the baffle, smooth face out.' },
         { title: 'Bezel', parts: ['bezel'], hardware: '8 × M3×8 self-tapping screw', note: 'Skirt over the tray, screws through the skirt.' },
         ...(isStrip ? [] : [{ title: 'Back box', parts: ['back'], hardware: 'CA glue or 4 screws', note: 'Over the node bodies, onto the tray back.' }]),
-        { title: 'Hang it', hardware: '2 screws, 4 mm shank', note: 'On the keyholes. Cable enters bottom-left.' },
+        ...(mount?.parts.length ? mount.steps : [{ title: 'Hang it', hardware: '2 screws, 4 mm shank', note: 'On the keyholes. Cable enters bottom-left.' }]),
       ],
       schedule: [
         {
@@ -265,7 +283,7 @@ export const litho: FixtureDef = {
         { item: 'M3×8 self-tapping screw', qty: 8, note: 'Bezel skirt into the tray wall' },
         { item: 'WLED controller (ESP32)', qty: 1, note: 'Behind the panel or remote; cable enters bottom-left' },
         ...(isStrip ? [{ item: 'Hook-up wire, 3-core', qty: 0.1, note: 'metres, for the row-end jumpers' }] : []),
-        { item: 'Screws for wall hanging', qty: 2, note: 'Keyholes, 4 mm shank' },
+        ...(mount?.parts.length ? mount.hardware : [{ item: 'Screws for wall hanging', qty: 2, note: 'Keyholes, 4 mm shank' }]),
       ],
       warnings,
       enclosureCm3: (G * G * hb) / 1000,

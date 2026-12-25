@@ -31,6 +31,8 @@ export interface ParamSpec {
   help?: string;
   /** Set by the host rather than shown as a control (e.g. the printer for a workbench build). */
   hidden?: boolean;
+  /** Show the control only while another param has this value. */
+  when?: { key: string; value: ParamValue };
 }
 
 /**

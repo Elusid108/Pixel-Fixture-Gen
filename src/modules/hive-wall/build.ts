@@ -1,3 +1,4 @@
+import { keyholeStud } from '../../skadis/mount';
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { hiveLabel, hiveTileSolids } from '../../fixtures/hive';
 import { str } from '../../fixtures/util';
@@ -84,21 +85,7 @@ function fittedLayers(g: Geo, d: HwDims, socket: Manifold) {
  */
 export function railSolid(g: Geo, d: HwDims, n: number, len: number): Manifold {
   const t = RAIL.t;
-  const zc = t + d.floorT + d.gap;
-  const shank = HIVE_KEYHOLE.shank / 2 - d.side;
-  const head = HIVE_KEYHOLE.head / 2 - d.side;
-  const cone = head - shank;
-  const stud = g.revolve(
-    [
-      [0, t - 0.5],
-      [shank, t - 0.5],
-      [shank, zc],
-      [head, zc + cone],
-      [head, zc + cone + 1],
-      [0, zc + cone + 1],
-    ],
-    24,
-  );
+  const stud = keyholeStud(g, t, d.floorT, d.gap, d.side);
   const xs = Array.from({ length: n }, (_, k) => (k - (n - 1) / 2) * d.colW);
   const bar = g.extrude(g.roundRect(len, RAIL.w, 2), 0, t);
   const screw = g.union([g.cylZ(2.1, -1, t + 1, 0, 0, 16), g.coneZ(2.1, 4.4, t - 2.3, t + 0.01)]);

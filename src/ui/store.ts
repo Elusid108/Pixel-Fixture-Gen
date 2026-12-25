@@ -3,7 +3,7 @@ import type { BuildResult } from '../build/runBuild';
 import { DEFAULT_FIT_GAP, DEFAULT_SEAT } from '../fit';
 import type { Params, ParamValue } from '../types';
 
-export type Effect = 'chase' | 'rainbow' | 'ripple' | 'warm' | 'off';
+export type Effect = 'chase' | 'rainbow' | 'ripple' | 'sweep' | 'plasma' | 'warm' | 'off';
 export type View = 'assembled' | 'plates';
 export type Tab = 'schedule' | 'parts' | 'data' | 'export';
 /** Catalogue: one fixture at a time. Workbench: build a system from components. */
