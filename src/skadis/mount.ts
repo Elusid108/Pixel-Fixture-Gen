@@ -10,8 +10,8 @@ import { SKADIS_PARAMS, skadisDims, UNIT } from './board';
 import { FOOT, HOOK_FLOOR, hookDims, hookPart, hookPocket, pocketBox } from './hook';
 
 /**
- * Hanging an existing wall fixture on a SKÅDIS board: a flat plate that fills the fixture's own
- * keyholes on the front and takes two hooks on the back. The fixture's shell doesn't change.
+ * Hanging an existing wall fixture on a SKÅDIS board: a flat plate with studs for the
+ * fixture's own keyholes on the front and two hooks on the back. The fixture's shell doesn't change.
  */
 
 export const MOUNT_PARAMS: ParamSpec[] = [
@@ -63,8 +63,6 @@ export interface MountSpec {
   floor: number;
   /** The fixture's outline from the front, same frame. Convex. */
   outline: Vec2[];
-  /** Room for a stud's head inside. Without it the plate keys into the holes and is glued. */
-  headed: boolean;
   /** That frame, z=0 on the fixture's back face and +z toward the viewer, in the assembled fixture. */
   at: Mat4;
   /** Assembled direction from the wall to the viewer. */
@@ -111,10 +109,7 @@ export function skadisMount(g: Geo, params: Params, spec: MountSpec): Mount {
     ...spec.keyholes.map(([, y]) => g.rect(2 * halfW, 14, 0, y + KEYHOLE.slot / 2).intersect(outer)),
   ]);
   const pocket = hookPocket(g, h, fit);
-  const key = g.CS.union([g.circle(KEYHOLE.head / 2), g.rect(KEYHOLE.shank, KEYHOLE.slot, 0, KEYHOLE.slot / 2), g.circle(KEYHOLE.shank / 2, 0, KEYHOLE.slot)]).offset(-side, 'Round');
-  const studs = spec.headed
-    ? seats.map(([x, y]) => g.place(keyholeStud(g, t, spec.floor, Math.max(0.2, fit), side), T(x, y, 0)))
-    : spec.keyholes.map(([x, y]) => g.extrude(key.translate([x, y]), t - 0.5, t + spec.floor - 0.5));
+  const studs = seats.map(([x, y]) => g.place(keyholeStud(g, t, spec.floor, Math.max(0.2, fit), side), T(x, y, 0)));
   const plate = g.union([
     g.cut(g.extrude(keep, 0, t), [-1, 1].map((s) => g.place(pocket, T(s * hx, hy + h.drop, 0)))),
     ...studs,
@@ -129,9 +124,7 @@ export function skadisMount(g: Geo, params: Params, spec: MountSpec): Mount {
       { id: 'skadis-hook', name: 'SKÅDIS hook', role: 'body', solid: hook.solid, instances: [-1, 1].map((s) => mul(back, T(s * hx, hy + h.drop, 0), hook.instance)), explode: push(2), note: 'On its side, no supports, four walls or more. PETG is tougher than PLA here.' },
     ],
     steps: [
-      spec.headed
-        ? { title: 'Fit the SKÅDIS plate', parts: ['skadis-plate'], note: 'Studs into the keyholes, then slide the fixture down until they seat.' }
-        : { title: 'Glue on the SKÅDIS plate', parts: ['skadis-plate'], hardware: 'Epoxy or CA glue', note: 'It keys into the keyholes. Glue the whole face and let it cure before hanging.' },
+      { title: 'Fit the SKÅDIS plate', parts: ['skadis-plate'], note: 'Studs into the keyholes, then slide the fixture down until they seat.' },
       { title: 'Fit the hooks', parts: ['skadis-hook'], note: `Foot into the open end of each pocket, slide it up until it stops. ${FOOT.len} mm of engagement.` },
       { title: 'Hang it on the board', note: `Hold it ${Math.ceil(h.lift + 1)} mm high, push both hooks through slots ${2 * hx} mm apart in one row, and let it drop. No load rating for the board is confirmed here, so check IKEA's instructions.` },
     ],

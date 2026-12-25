@@ -85,11 +85,14 @@ export const louver: FixtureDef = {
     ];
     // The cheek's lower edge falls toward the front, so it is lowest where it leaves the groove.
     const cheekLow = zb(0) - tv - 1.5 * cheekSlope;
-    const cassetteAsm = g.union([
+    const keyholes = [-1, 1].map((s) => [s * (W / 2 - 12), H - hc - 30] as [number, number]);
+    const blades = g.union([
       ...Array.from({ length: n + 1 }, (_, j) => yz(blade(j), -W / 2 - 0.01, W / 2 + 0.01)),
       yz(cheekPts, W / 2, xo),
       yz(cheekPts, -xo, -W / 2),
     ]);
+    // The blades start right at the plate, so notch them where the screw heads go in and slide.
+    const cassetteAsm = g.cut(blades, keyholes.map(([x, z]) => g.place(g.keyholeRelief(), basis([-1, 0, 0], [0, 0, 1], [0, 1, 0], [x, bt, z]))));
     const cassette = layFlat(g, cassetteAsm, Ry(90));
 
     /* ---------- Housing: back plate with integral wash caps ---------- */
@@ -107,7 +110,7 @@ export const louver: FixtureDef = {
       // Cable entry from the wall box, just under the stack.
       g.cylY(3.5, -1, bt + 1, 0, zb(0) - 6),
       // Keyholes: head in, slide down.
-      ...[-1, 1].map((s) => g.place(g.keyhole(bt), mul(T(s * (W / 2 - 12), bt, H - hc - 30), Rx(90)))),
+      ...keyholes.map(([x, z]) => g.place(g.keyhole(bt), mul(T(x, bt, z), Rx(90)))),
     ];
     if (nw > 0) {
       for (const [z, up] of [
@@ -157,13 +160,11 @@ export const louver: FixtureDef = {
       });
     }
 
-    // The blades sit just off the plate, so there is no room for a stud's head: key and glue.
     const mount = onSkadis(params)
       ? skadisMount(g, params, {
-          keyholes: [-1, 1].map((s) => [s * (W / 2 - 12), H - hc - 30]),
+          keyholes,
           floor: bt,
           outline: [[-Wp / 2, 0], [Wp / 2, 0], [Wp / 2, H], [-Wp / 2, H]],
-          headed: false,
           at: mul(M, basis([-1, 0, 0], [0, 0, 1], [0, 1, 0])),
           out: [0, -1, 0],
         })

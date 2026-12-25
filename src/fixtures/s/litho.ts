@@ -134,7 +134,10 @@ export const litho: FixtureDef = {
     /* ---------- Baffle ---------- */
     const cells = [];
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) cells.push(g.rect(pitch - bw, pitch - bw, (c - (n - 1) / 2) * pitch, (r - (n - 1) / 2) * pitch));
-    const baffle = g.extrude(g.rect(G + bw, G + bw).subtract(g.CS.union(cells)), 0, hb);
+    const keyholes = [-1, 1].map((s) => [s * G * 0.3, G * 0.32] as [number, number]);
+    const walls = g.extrude(g.rect(G + bw, G + bw).subtract(g.CS.union(cells)), 0, hb);
+    // On the strip tray a wall crosses each keyhole, so notch its foot where the screw head slides.
+    const baffle = isStrip ? g.cut(walls, keyholes.map(([x, y]) => g.keyholeRelief().translate([x, y, 0]))) : walls;
 
     /* ---------- Tray ---------- */
     const cx = (c: number) => (c - (n - 1) / 2) * pitch;
@@ -149,7 +152,7 @@ export const litho: FixtureDef = {
         const x = sx * (G / 2 + 2);
         trayCuts.push(g.box([x - 2, cx(r), tf - 2], [x + 2, cx(r + 1), tf + 0.1]));
       }
-      for (const sx of [-1, 1]) trayCuts.push(g.keyhole(tf).translate([sx * G * 0.3, G * 0.32, 0]));
+      for (const [x, y] of keyholes) trayCuts.push(g.keyhole(tf).translate([x, y, 0]));
     } else {
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) trayCuts.push(g.place(socketCutter(g, pixel, { tol }), T(cx(c), cx(r), tf)));
     }
@@ -208,20 +211,17 @@ export const litho: FixtureDef = {
       const bf = 3;
       const back = g.cut(g.box([-outer / 2, -outer / 2, 0], [outer / 2, outer / 2, backDepth]), [
         g.box([-outer / 2 + wall, -outer / 2 + wall, bf], [outer / 2 - wall, outer / 2 - wall, backDepth + 1]),
-        g.keyhole(bf).translate([-G * 0.3, G * 0.32, 0]),
-        g.keyhole(bf).translate([G * 0.3, G * 0.32, 0]),
+        ...keyholes.map(([x, y]) => g.keyhole(bf).translate([x, y, 0])),
         g.box([-G / 2, -outer / 2 - 1, bf + 4], [-G / 2 + 12, -outer / 2 + wall + 1, bf + 12]),
       ]);
       parts.push({ id: 'back', name: 'Back box', role: 'body', solid: back, instances: [mul(Mp, T(0, 0, -backDepth))], explode: ex(-1.4), note: 'Glue or screw to the tray. Hides the node bodies.' });
     }
 
-    // Strip trays have the baffle right behind the keyholes, so those plates key in and glue.
     const mount = onSkadis(params)
       ? skadisMount(g, params, {
-          keyholes: [-1, 1].map((s) => [s * G * 0.3, G * 0.32]),
+          keyholes,
           floor: isStrip ? tf : 3,
           outline: [[-outer / 2, -outer / 2], [outer / 2, -outer / 2], [outer / 2, outer / 2], [-outer / 2, outer / 2]],
-          headed: !isStrip,
           at: mul(Mp, T(0, 0, -backDepth)),
           out: fwd,
         })

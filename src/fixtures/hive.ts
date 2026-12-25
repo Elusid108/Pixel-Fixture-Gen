@@ -268,7 +268,6 @@ export const hive: FixtureDef = {
           keyholes: [[0, -A * 0.45], [0, A * 0.45]],
           floor: tile.dims.floorT,
           outline: Array.from({ length: 6 }, (_, k) => [(A / Math.cos(Math.PI / 6)) * Math.cos((k * Math.PI) / 3), (A / Math.cos(Math.PI / 6)) * Math.sin((k * Math.PI) / 3)]),
-          headed: true,
           at: T(0, 0, 0),
           out: [0, 0, 1],
         })

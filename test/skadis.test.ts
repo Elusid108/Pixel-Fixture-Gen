@@ -129,6 +129,16 @@ describe('SKÅDIS mounts on catalogue fixtures', () => {
       const shell = placed[id === 'litho-relight' && extra.grid ? plain.parts.findIndex((p) => p.id === 'back') : 0].solid;
       const p = placed.find((x) => x.id === 'skadis-plate')!.solid;
       expect(p.minGap(shell, 5)).toBeLessThan(0.01);
+      // Its studs are as big as a pan head, so if they go in at the entry and slide to the seat,
+      // the fixture hangs on screws as well.
+      const up = id === 'hive' ? [0, 1, 0] : [0, 0, 1];
+      const back = id === 'hive' ? [0, 0, -1] : [0, 1, 0];
+      const path = [...[0, 2, 4, 6, 8, 10].map((k) => [k, 0]), ...[2, 4, 6, 8].map((k) => [10, k])];
+      for (const [down, away] of path) {
+        const moved = p.translate([0, 1, 2].map((k) => back[k] * away - up[k] * down) as [number, number, number]);
+        for (const b of placed) if (!b.id.startsWith('skadis')) expect(moved.intersect(b.solid).volume(), `${b.id} at ${down}/${away}`).toBeLessThan(0.05);
+      }
+      for (const x of plain.parts) expect(x.solid.decompose().length, x.id).toBe(1);
     });
   });
 });

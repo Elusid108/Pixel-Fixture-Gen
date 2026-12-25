@@ -65,7 +65,7 @@ Then:
 
 - `src/skadis/board.ts` has the slot pattern and `SKADIS_PARAMS`; spread those into your `params`.
 - Cut `hookPocket()` into a back plate at least `HOOK_FLOOR` thick and add `hookPart()` as its own part. A light's origin sits `hookDims().drop` below its slot, so place both at `T(hx, hy + drop, 0)`.
-- For a fixture that already has keyholes, spread `MOUNT_PARAMS` and call `skadisMount()`. Set `headed: false` when nothing leaves room for a stud's head behind the keyhole.
+- For a fixture that already has keyholes, spread `MOUNT_PARAMS` and call `skadisMount()`. Screw and stud heads need about 5 mm behind the keyhole; cut `g.keyholeRelief()` from anything in the way.
 
 ## Show exports
 
