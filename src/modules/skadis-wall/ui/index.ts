@@ -21,5 +21,7 @@ export const skadisWallUI: SystemUI = {
   Inspector: SkInspector,
   Data: SkData,
   usePixelSize: useSkPixelSize,
+  // The wall faces -Y, so x still runs left to right when you look at it.
+  viewFrom: [0.45, 0.3, 1],
   overlays: { chain: true, labels: true },
 };

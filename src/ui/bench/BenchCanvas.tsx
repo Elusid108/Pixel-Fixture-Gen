@@ -63,7 +63,7 @@ export function BenchCanvas({ children }: { children?: ReactNode }) {
     >
       <SceneBasics size={fr.radius * 1.4} />
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} />
-      <CameraRig center={frame.center} radius={frame.radius} viewKey={`wb-${system}-${view}-${printer.id}-${frameSeq}-${built ? 1 : 0}`} />
+      <CameraRig center={frame.center} radius={frame.radius} from={view === 'assembled' ? ui.viewFrom : undefined} viewKey={`wb-${system}-${view}-${printer.id}-${frameSeq}-${built ? 1 : 0}`} />
       {view === 'assembled' && (
         <>
           <group rotation={[-Math.PI / 2, 0, 0]}>

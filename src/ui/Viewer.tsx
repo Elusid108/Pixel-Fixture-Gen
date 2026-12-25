@@ -146,7 +146,9 @@ export function Pixels({ result, size, diffuser }: { result: BuildResult; size: 
   );
 }
 
-export function CameraRig({ center, radius, viewKey }: { center: Vector3; radius: number; viewKey: string }) {
+const FROM: [number, number, number] = [0.8, 0.6, -1];
+
+export function CameraRig({ center, radius, viewKey, from = FROM }: { center: Vector3; radius: number; viewKey: string; from?: [number, number, number] }) {
   const { camera, controls } = useThree();
   const size = useThree((s) => s.size);
   const aspect = size.width / Math.max(1, size.height);
@@ -156,7 +158,7 @@ export function CameraRig({ center, radius, viewKey }: { center: Vector3; radius
     const ctl = controls as unknown as OrbitControlsImpl | null;
     // Fixtures face assembled +Y, which is world -Z after the Z-up → Y-up turn.
     // Three-quarter view from the front-right, slightly above.
-    const dir = new Vector3(0.8, 0.6, -1).normalize();
+    const dir = new Vector3(...from).normalize();
     // Fit the bounding sphere in both the vertical and the horizontal field of view, so a tall
     // phone view backs off for width and a wide desktop view for height.
     const vFov = (((camera as { fov?: number }).fov ?? 35) * Math.PI) / 180;

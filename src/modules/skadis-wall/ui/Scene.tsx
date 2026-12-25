@@ -158,10 +158,13 @@ export function SkScene({ ghost, passive }: SceneProps) {
   const selBoard = selection?.kind === 'board' ? live.boards.find((b) => b.id === selection.id) : undefined;
   const mid: Vec2 = [(base.min[0] + base.max[0]) / 2, (base.min[1] + base.max[1]) / 2];
   const pad = 600;
-  const tags = L.lights.filter((p) => p.problem || p.id === sel?.id || p.id === hover.light || tool === 'order' || (showLabels && L.lights.length <= 60));
+  const heads = new Set(showChain ? L.lights.filter((p) => !p.problem && p.jump === 0).map((p) => p.id) : []);
+  const tags = L.lights.filter((p) => p.problem || p.id === sel?.id || p.id === hover.light || tool === 'order' || (showLabels && L.lights.length <= 60 && !heads.has(p.id)));
 
   return (
     <>
+      {/* The shell lights the +Y side; this wall faces the other way. */}
+      <directionalLight position={[-300, 500, 700]} intensity={1.6} />
       <Boards boards={live.boards} layout={L} />
       <mesh position={world(mid, out + 0.5)} material={pickMat} raycast={rayFor(passive)} onPointerMove={track} onPointerOut={() => { setHover({ slot: null, light: null }); document.body.style.cursor = ''; }} onClick={click}>
         <planeGeometry args={[base.max[0] - base.min[0] + pad, base.max[1] - base.min[1] + pad]} />
@@ -188,7 +191,7 @@ export function SkScene({ ghost, passive }: SceneProps) {
       )}
       {selBoard && <Line points={segs([[[selBoard.x, selBoard.y], [selBoard.x + selBoard.w, selBoard.y], [selBoard.x + selBoard.w, selBoard.y + BOARD_H], [selBoard.x, selBoard.y + BOARD_H]]], 2)} segments color={COLORS.selected} lineWidth={3} />}
       {tool === 'select' && design.boards.map((b) => (
-        <Handle key={b.id} id={`skb:${b.id}`} pos={at([b.x, b.y], 4)} radius={11} shape="box" color={COLORS.sketch} selected={selBoard?.id === b.id} passive={passive} plane={WALL_PLANE} label={b.id} showLabel={showLabels} onMove={(p) => useSk.getState().moveBoard(b.id, [p[0], p[2]])} onClick={() => useSk.getState().select({ kind: 'board', id: b.id })} />
+        <Handle key={b.id} id={`skb:${b.id}`} pos={at([b.x, b.y], 4)} radius={11} shape="box" color={COLORS.sketch} selected={selBoard?.id === b.id} passive={passive} plane={WALL_PLANE} label={b.id} onMove={(p) => useSk.getState().moveBoard(b.id, [p[0], p[2]])} onClick={() => useSk.getState().select({ kind: 'board', id: b.id })} />
       ))}
     </>
   );

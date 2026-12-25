@@ -229,7 +229,7 @@ export const nextBoardId = (d: SkDesign) => nextId('B', d.boards.map((b) => b.id
 function frame(d: SkDesign): { center: Vec3; radius: number } {
   if (!d.boards.length) return { center: [0, 0, 280], radius: 560 };
   const b = bounds2(d.boards.flatMap((x) => [[x.x, x.y], [x.x + x.w, x.y + BOARD_H]] as Vec2[]));
-  return { center: [(b.min[0] + b.max[0]) / 2, -25, (b.min[1] + b.max[1]) / 2], radius: Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1]) * 0.62 };
+  return { center: [(b.min[0] + b.max[0]) / 2, -25, (b.min[1] + b.max[1]) / 2], radius: Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1]) * 0.46 };
 }
 
 export const skadisWallCore: SystemCore<SkDesign> = {

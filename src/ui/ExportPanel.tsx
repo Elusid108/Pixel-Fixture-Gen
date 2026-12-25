@@ -1,9 +1,15 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { bskrfix, newUid } from '../export/pixelmap/bskr';
+import { mapPixels, toGrid } from '../export/pixelmap/map';
+import { wledLedmap } from '../export/pixelmap/wled';
+import { xlightsModel } from '../export/pixelmap/xlights';
 import { build3mf } from '../export/threemf';
 import { getFixture } from '../fixtures/registry';
 import { scheduleCsv } from '../schedule/csv';
 import { usePlates } from './PartsPanel';
-import { useStore } from './store';
+import type { BuildResult } from '../build/runBuild';
+import { designOf, useBench } from '../workbench/store';
+import { load, save, useStore } from './store';
 
 function download(data: BlobPart, name: string, type: string) {
   const url = URL.createObjectURL(new Blob([data], { type }));
@@ -15,6 +21,72 @@ function download(data: BlobPart, name: string, type: string) {
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+const BSKR_KEY = 'pfg.bskr';
+
+/** Pixel maps for show software, in the same data order as the schedule. */
+function ShowFiles({ result, title, base }: { result: BuildResult; title: string; base: string }) {
+  const bench = useStore((s) => s.mode === 'workbench');
+  const design = useBench(designOf) as { name?: string } | undefined;
+  const name = (bench && design?.name) || title;
+  const file = bench && design?.name ? `${base}-${slug(design.name)}` : base;
+  const [note, setNote] = useState<string | null>(null);
+  const px = useMemo(() => mapPixels(result.pixels, result.report.rows), [result]);
+  const grid = useMemo(() => {
+    try {
+      return toGrid(px);
+    } catch {
+      return null;
+    }
+  }, [px]);
+  const outputs = Math.max(...px.map((p) => p.output)) + 1;
+  const rgbw = px.some((p) => p.type.chPerPx === 4);
+  const mixed = rgbw && px.some((p) => p.type.chPerPx === 3);
+
+  const bskr = async () => {
+    // The same design keeps its id and moves up a revision, so BSKR updates it instead of adding another.
+    const known = load<Record<string, { uid: string; rev: number }>>(BSKR_KEY, {});
+    const key = `${result.fixtureId}/${name}`;
+    const id = { uid: known[key]?.uid ?? newUid(), rev: (known[key]?.rev ?? 0) + 1 };
+    try {
+      const bytes = await bskrfix(px, { name, ...id });
+      save(BSKR_KEY, { ...known, [key]: id });
+      download(bytes as BlobPart, `${file}.bskrfix`, 'application/zip');
+      setNote(`Saved as revision ${id.rev}. Importing it again updates the same BSKR fixture while you keep the name "${name}".`);
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  };
+  return (
+    <section>
+      <h4>Show files</h4>
+      <p>
+        {px.length} pixels in data order{outputs > 1 ? `, on ${outputs} outputs` : ''}. BSKR gets true positions with one cell per light. WLED and xLights get a{' '}
+        {grid ? `${grid.width} × ${grid.height} grid` : 'grid'}.
+      </p>
+      <div className="buttons">
+        <button className="primary" onClick={bskr}>
+          BSKR fixture
+        </button>
+        <button disabled={!grid} onClick={() => grid && download(wledLedmap(grid, name), 'ledmap.json', 'application/json')}>
+          WLED ledmap
+        </button>
+        <button disabled={!grid || mixed} onClick={() => grid && download(xlightsModel(grid, name, rgbw), `${file}.xmodel`, 'application/xml')}>
+          xLights model
+        </button>
+      </div>
+      {note && <p role="status">{note}</p>}
+      {grid && grid.moved > 0 && (
+        <p className="dim">
+          {grid.moved} of {px.length} pixels sit off the grid, so they take the nearest cell, up to {grid.worst.toFixed(0)} mm away. BSKR keeps their exact positions.
+        </p>
+      )}
+      {!grid && <p className="dim">These pixels overlap too much from the front to lay out as a grid.</p>}
+      {mixed && <p className="dim">An xLights model has one pixel type, so a mix of RGB and RGBW pixels can't export as one.</p>}
+      <p className="dim">In WLED, set the LED outputs to these pixel counts in order, turn on 2D, then upload ledmap.json in the file editor at /edit.</p>
+    </section>
+  );
+}
 
 export function ExportPanel() {
   const result = useStore((s) => s.result);
@@ -91,8 +163,8 @@ export function ExportPanel() {
             Pixel map CSV (x, y, z)
           </button>
         </div>
-        <p className="dim">xLights custom model and WLED ledmap exports are on the roadmap. The CSV already carries data order and positions.</p>
       </section>
+      {result.pixels.length > 0 && <ShowFiles result={result} title={title} base={base} />}
     </div>
   );
 }
