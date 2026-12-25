@@ -43,6 +43,7 @@ Schedule shorthand: **px** = pixels, **ch** = DMX channels (RGB=3, RGBW=4), **W*
 | M5 | **Facet Wall** (from concept 6) | Triangular backer tiles with snap-in facets at 3 depths. A painted gradient on the bench maps to depth. | 1 node / facet |
 | M6 | **Column Stack** (from concept 9) | Base (PSU + controller bay), a segment library (helix dots, ring band, lattice, louver, pixel ring) and caps (dome, Fresnel cap, finial). Stacks can also hang as chandelier drops. | Per segment, e.g. ring band: 16 px |
 | M7 | **Pixel Chain** | Hinged diffuser links, one pixel each, that drape in catenary garlands. Link pitch is checked against the strand lead length. | 1 node / link |
+| M8 | **SKÅDIS wall** | Pucks, 80/120/160 mm tiles, strip bars, halos and starbursts on IKEA SKÅDIS pegboards, with one printed hook shared by all of them. Slots sit on a 20 mm checkerboard. | 80 mm tile: 4× 12 mm nodes · 12 ch · 1.2 W |
 
 ---
 
@@ -150,7 +151,7 @@ concepts/       existing 9 sheets + new SVG sheets for S/L/M series (same visual
    - *Not yet:* typed ports and port snapping (`ModuleDef`) between systems.
    - *Overhang rule:* hubs count as support-free at ≤ 60° from vertical by default (a slicer support threshold of 30°). The worst preset hub is the icosahedron's at about 40°.
 4. **Large assemblies:** L1 Orb, L2 Cascade, L5 Bloom with auto-split and identical-part dedupe.
-5. **Exports and preview:** xLights `.xmodel`, WLED `ledmap.json` and x/y/z CSV; bloom effect preview; Bambu/Orca plate metadata; the remaining S/L/M catalog; and SVG concept sheets for the new concepts in the existing style.
+5. **Exports and preview:** BSKR `.bskrfix`, xLights `.xmodel`, WLED `ledmap.json` and x/y/z CSV *(done)*; bloom effect preview; Bambu/Orca plate metadata; the remaining S/L/M catalog; and SVG concept sheets for the new concepts in the existing style.
 
 ## Verification
 - `npm run check:geom`: every fixture and module builds a manifold at default and extreme params, every part fits the selected bed, and there are no zero-volume parts.
