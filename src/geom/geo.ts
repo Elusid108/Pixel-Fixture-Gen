@@ -156,6 +156,22 @@ export class Geo {
     ]);
   }
 
+  /**
+   * Room behind a `keyhole` for a screw or stud head to go in and slide, same frame, z from 0 up to
+   * `h`. The sides taper at 45° so it prints whichever way the part lies.
+   */
+  keyholeRelief(h = 5, head = 9, slot = 10): Manifold {
+    const x = head / 2 + 1;
+    const side = this.poly([
+      [-x - h, 0],
+      [x + h, 0],
+      [x, h],
+      [-x, h],
+    ]);
+    // Drawn in (x, z), extruded along y.
+    return this.extrude(side, -(slot + x), x).rotate([90, 0, 0]);
+  }
+
   /** Keyhole slot through a plate of `t`, entry circle at origin, slot toward +y. */
   keyhole(t: number, head = 9, shank = 4.6, slot = 10): Manifold {
     const cs = this.CS.union([this.circle(head / 2), this.rect(shank, slot, 0, slot / 2), this.circle(shank / 2, 0, slot)]);

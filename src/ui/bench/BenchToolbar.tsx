@@ -9,6 +9,8 @@ const EFFECTS: { value: Effect; label: string }[] = [
   { value: 'chase', label: 'Chase (data order)' },
   { value: 'rainbow', label: 'Rainbow' },
   { value: 'ripple', label: 'Ripple' },
+  { value: 'sweep', label: 'Sweep' },
+  { value: 'plasma', label: 'Plasma' },
   { value: 'off', label: 'Off' },
 ];
 

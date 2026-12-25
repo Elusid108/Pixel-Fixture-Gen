@@ -36,6 +36,8 @@ export interface SystemUI {
   Data?: ComponentType;
   /** Size cue for pixel glows, mm. Called as a hook inside the canvas (the shell remounts on system change). */
   usePixelSize?: () => number;
+  /** Direction the camera opens from, three.js Y-up. Default: three-quarter view of the +Y side. */
+  viewFrom?: [number, number, number];
   /** Which overlay toggles the toolbar offers. */
   overlays?: { chain?: boolean; labels?: boolean };
 }

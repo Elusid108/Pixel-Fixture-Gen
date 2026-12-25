@@ -47,7 +47,7 @@ A system has a **pure half** and a **React half**:
 |---|---|---|
 | `SystemCore<D>` | `src/modules/<sys>/system.ts` | Design type, `parse`/`empty`, presets, `buildParams`, `frame`, `remove`, sketch adapters. No React or three.js. |
 | Module build | `src/modules/<sys>/build.ts` | A `FixtureDef` with a `design` json param (plus a hidden `printer` param). It turns the design into parts, pixels and schedule. |
-| `SystemUI` | `src/modules/<sys>/ui/index.ts` | Tools, `Scene` (handles and overlays in the shared canvas), `Palette`, `Inspector`, optional `Data`, and `usePixelSize`. |
+| `SystemUI` | `src/modules/<sys>/ui/index.ts` | Tools, `Scene` (handles and overlays in the shared canvas), `Palette`, `Inspector`, optional `Data`, `usePixelSize`, and `viewFrom` when the design faces −Y. |
 
 Register the system in three lists: `src/modules/index.ts` (`MODULES`), `src/workbench/cores.ts` (`SYSTEM_CORES`; remove it from `PLANNED_SYSTEMS`) and `src/workbench/uis.ts` (`SYSTEM_UIS`).
 
@@ -60,3 +60,13 @@ Then:
   - `fromPaths3D(paths, design, params)`: free 3D polylines, for wireframes.
   - Each adapter merges into the existing design and returns the new one.
 - `check:geom` builds every preset of every registered system: defaults, each option, the A1 mini (to force splits), all-min and all-max. Every variant must fit its target printer and produce pixels.
+
+## Hanging something on SKÅDIS
+
+- `src/skadis/board.ts` has the slot pattern and `SKADIS_PARAMS`; spread those into your `params`.
+- Cut `hookPocket()` into a back plate at least `HOOK_FLOOR` thick and add `hookPart()` as its own part. A light's origin sits `hookDims().drop` below its slot, so place both at `T(hx, hy + drop, 0)`.
+- For a fixture that already has keyholes, spread `MOUNT_PARAMS` and call `skadisMount()`. Screw and stud heads need about 5 mm behind the keyhole; cut `g.keyholeRelief()` from anything in the way.
+
+## Show exports
+
+`mapPixels()` in `src/export/pixelmap/map.ts` flattens `pixels` as the audience sees them, and every exporter starts from it. Set `output` on a `PixelPlacement` when a fixture drives more than one controller output.

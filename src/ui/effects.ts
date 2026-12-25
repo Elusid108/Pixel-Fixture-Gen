@@ -12,6 +12,10 @@ export function makeEffect(pixels: PixelPlacement[], effect: Effect) {
   for (const p of pixels) for (let k = 0; k < 3; k++) c[k] += p.pos[k] / Math.max(1, n);
   const radius = pixels.map((p) => Math.hypot(p.pos[0] - c[0], p.pos[1] - c[1], p.pos[2] - c[2]));
   const maxR = Math.max(1, ...radius);
+  // Sweep runs along the fixture's longest side, by position rather than data order.
+  const span = [0, 1, 2].map((k) => pixels.reduce((m, p) => [Math.min(m[0], p.pos[k]), Math.max(m[1], p.pos[k])], [Infinity, -Infinity]));
+  const long = [0, 1, 2].reduce((a, b) => (span[b][1] - span[b][0] > span[a][1] - span[a][0] + 1 ? b : a), 0);
+  const along = pixels.map((p) => (p.pos[long] - span[long][0]) / Math.max(1, span[long][1] - span[long][0]));
   const tmp = new Color();
   const warm = new Color().setRGB(1, 0.62, 0.28);
 
@@ -29,6 +33,18 @@ export function makeEffect(pixels: PixelPlacement[], effect: Effect) {
         const phase = radius[i] / maxR - t * 0.45;
         const wave = 0.5 + 0.5 * Math.cos(phase * Math.PI * 4);
         return out.setHSL((0.55 + 0.12 * Math.sin(t * 0.3) + radius[i] / maxR / 6) % 1, 0.9, 0.12 + 0.48 * wave);
+      }
+      case 'sweep': {
+        const cycle = t * 0.35;
+        const head = (cycle % 1) * 1.6 - 0.05;
+        const d = head - along[i];
+        const lit = d >= 0 ? Math.exp(-d * 5) : Math.exp(d * 40);
+        return out.setHSL((Math.floor(cycle) * 0.13) % 1, 0.9, 0.5).multiplyScalar(0.03 + 0.97 * lit);
+      }
+      case 'plasma': {
+        const [x, y, z] = [0, 1, 2].map((k) => ((pixels[i].pos[k] - c[k]) / maxR) * 3);
+        const v = Math.sin(x * 1.7 + t) + Math.sin(z * 2.1 - t * 0.8 + y) + Math.sin((x + z - y) * 1.3 + t * 0.6) + Math.sin(Math.hypot(x, y, z) * 2.4 - t * 1.4);
+        return out.setHSL((((v / 8 + t * 0.03) % 1) + 1) % 1, 0.95, 0.32 + 0.2 * Math.sin(v * 1.6));
       }
       case 'chase':
       default: {

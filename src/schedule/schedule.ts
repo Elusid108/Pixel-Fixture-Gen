@@ -16,6 +16,8 @@ export interface ScheduleRow {
   position: string;
   purpose: string;
   form: string;
+  /** Pixel library id. */
+  pixelId: string;
   pixelName: string;
   spec: string;
   qty: string;
@@ -132,6 +134,7 @@ export function computeSchedule(
       position: line.position,
       purpose: line.purpose,
       form: FORM_LABEL[p.form],
+      pixelId: p.id,
       pixelName: p.name,
       spec: pixelSpec(p),
       qty: qtyLabel(p, line),

@@ -4,6 +4,7 @@ import { Geo } from '../geom/geo';
 import { mul, Rz, T } from '../geom/mat';
 import { getPixel, type PixelType } from '../pixels/library';
 import { socketCutter } from '../pixels/sockets';
+import { MOUNT_PARAMS, onSkadis, skadisMount } from '../skadis/mount';
 import type { FixtureDef, PartSpec, PixelPlacement, Port } from '../types';
 import { bool, num, str } from './util';
 
@@ -211,6 +212,7 @@ export const hive: FixtureDef = {
     { key: 'wall', label: 'Shell wall', type: 'number', default: 4.2, min: 3.6, max: 6, step: 0.2, unit: 'mm', group: 'Shape' },
     { key: 'magnets', label: 'Magnet pockets', type: 'boolean', default: true, group: 'Joinery' },
     { key: 'bowties', label: 'Bowtie keys', type: 'boolean', default: true, group: 'Joinery' },
+    ...MOUNT_PARAMS,
     ...FIT_PARAMS,
   ],
   build(ctx, params) {
@@ -261,6 +263,20 @@ export const hive: FixtureDef = {
       return { id: `edge-${k}`, pos: [A * Math.cos(a), A * Math.sin(a), Hs / 2], normal: [Math.cos(a), Math.sin(a), 0], kind: 'hive-edge' };
     });
 
+    const mount = onSkadis(params)
+      ? skadisMount(g, params, {
+          keyholes: [[0, -A * 0.45], [0, A * 0.45]],
+          floor: tile.dims.floorT,
+          outline: Array.from({ length: 6 }, (_, k) => [(A / Math.cos(Math.PI / 6)) * Math.cos((k * Math.PI) / 3), (A / Math.cos(Math.PI / 6)) * Math.sin((k * Math.PI) / 3)]),
+          at: T(0, 0, 0),
+          out: [0, 0, 1],
+        })
+      : null;
+    if (mount) {
+      parts.push(...mount.parts);
+      warnings.push(...mount.warnings);
+    }
+
     const area = (6 * Ai * Ai) / SQ3;
     return {
       parts,
@@ -271,7 +287,7 @@ export const hive: FixtureDef = {
         { title: 'Carrier in', parts: ['carrier', 'shell'], hardware: 'JST-SM pigtail pair', note: 'Onto the shell ledge. Leads out through any edge notch.' },
         { title: 'Baffle and diffuser', parts: ['baffle', 'diffuser'], note: 'Baffle on the carrier, cells over the nodes. Diffuser on top, flush with the rim.' },
         ...(bool(params, 'bowties') ? [{ title: 'Join tiles', parts: ['bowtie'], note: 'Butt the edges, magnets pull them together. One key per seam into the back pockets.' }] : []),
-        { title: 'Hang it', hardware: '2 × #6 / M3.5 pan-head screw', note: 'On the keyholes.' },
+        ...(mount?.parts.length ? mount.steps : [{ title: 'Hang it', hardware: '2 × #6 / M3.5 pan-head screw', note: 'On the keyholes.' }]),
       ],
       ports,
       schedule: [
@@ -288,7 +304,7 @@ export const hive: FixtureDef = {
       hardware: [
         ...(bool(params, 'magnets') ? [{ item: '6×3 mm disc magnet', qty: 12, note: 'Left pocket N-out, right pocket S-out, on every edge' }] : []),
         { item: 'JST-SM 3-pin pigtail pair', qty: 1, note: 'Data/power in and out' },
-        { item: 'Pan-head screw #6 / M3.5', qty: 2, note: 'Keyhole wall mount' },
+        ...(mount?.parts.length ? mount.hardware : [{ item: 'Pan-head screw #6 / M3.5', qty: 2, note: 'Keyhole wall mount' }]),
       ],
       warnings,
       enclosureCm3: (area * (wiring + baffleH)) / 1000,

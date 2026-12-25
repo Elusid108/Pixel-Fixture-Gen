@@ -18,8 +18,8 @@ export function SchedulePanel() {
     <div className="schedule">
       {/* Narrow screens: one card per unit instead of a twelve-column table. */}
       <ul className="sched-cards">
-        {report.rows.map((r) => (
-          <li key={r.unit}>
+        {report.rows.map((r, i) => (
+          <li key={i}>
             <div className="sc-head">
               <b className="mono">{r.unit}</b>
               <span>{r.position}</span>
@@ -69,8 +69,8 @@ export function SchedulePanel() {
             </tr>
           </thead>
           <tbody>
-            {report.rows.map((r) => (
-              <tr key={r.unit}>
+            {report.rows.map((r, i) => (
+              <tr key={i}>
                 <td className="mono strong">{r.unit}</td>
                 <td>{r.position}</td>
                 <td>{r.purpose}</td>

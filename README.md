@@ -46,9 +46,37 @@ Every concept from the brainstorm is built. All fixtures size their parts to the
 | M5 | **Facet Wall**: triangle facets at three depths from a gradient or image, on bed-sized backers. | regions |
 | M6 | **Column Stack**: base or canopy, a segment library and caps. | — |
 | M7 | **Pixel Chain**: hinged links on a true catenary, with pitch checked against the strand lead. | paths, 3D paths |
+| M8 | **SKÅDIS wall**: pucks, gapless tiles, strip bars, halos and starbursts that hook onto IKEA SKÅDIS pegboards. | regions, paths |
 
 T0 **Socket fit coupon**: any pixel socket at three engraved clearances. Print this first.
 T1 **Fit gap coupon**: round, dovetail, key, sliding-tab and hinge joints, each at fit −0.1, fit and fit +0.1. Print it to choose your fit gap.
+T2 **SKÅDIS hook coupon**: nine hooks for three board thicknesses and three slot plays. Print it before any SKÅDIS light.
+
+## SKÅDIS walls
+
+Cover a wall in pegboards, hang printed pixel lights on them and run a show. On the Workbench, pick **SKÅDIS wall**:
+
+- **Boards**: add 36, 56 or 76 × 56 cm boards and drag their yellow corners. They snap edge to edge.
+- **Lights**: Puck (U), Tile (T), Bar (B), Halo (H) and Starburst (N) land on real slots. Red means a hook would miss or two lights clash. **Fill free slots** covers a board at once, and a drawn shape or line becomes tiles, pucks or bars.
+- **Data**: a serpentine from the corner you choose, split over up to 16 outputs. Wire (O) sets the order by hand.
+- **Hanging**: every light drops onto its hooks and needs about 8 mm of room above, so work from the bottom row up. Wiring stays in front of the board and passes between lights through side notches.
+
+Hive tile, Louver Sconce and Litho Relight also hang on a board: set **Hang on** to SKÅDIS in their params.
+
+**Measure before you print a wall.** The slot size (5 × 15 mm) and the 40 mm staggered pattern agree across community models. Board thickness, the edge margin and the space behind the board are not confirmed, so they are settings. No load rating is claimed. This project is not affiliated with IKEA.
+
+## Show files
+
+The Export tab writes any fixture's pixels in data order:
+
+| File | For | Positions |
+|---|---|---|
+| `.bskrfix` | BSKR | Exact, in 3D, with one cell per light. Exporting the same design again raises its revision, so BSKR updates it in place. |
+| `ledmap.json` | WLED 2D | On a grid, with gaps |
+| `.xmodel` | xLights custom model | On a grid, with gaps |
+| Pixel map CSV | Anything else | Exact, in mm |
+
+Tile and puck walls land on the grid exactly. For the rest, the tab says how many pixels moved to the nearest cell and how far.
 
 ## Fit: straight off the printer
 
@@ -98,7 +126,8 @@ What it generates:
 - `src/fixtures/`: one file per fixture. Each `build()` returns parts (modelled in print orientation, with assembled-pose instances), pixel placements in data order, and schedule lines.
 - `src/geom/`: a thin modelling vocabulary over [manifold-3d](https://github.com/elalish/manifold). Every part is guaranteed watertight.
 - `src/schedule/`: the Lightwright-style schedule with patch, power roll-up, strand-lead and thermal checks, and CSV export.
-- `src/export/`: plate packing per printer and the 3MF writer. Body, diffuser and baffle are material slots, and there is a plates mode and an assembly mode.
+- `src/skadis/`: the SKÅDIS slot pattern, the hook and its pocket, and the adapter plate.
+- `src/export/`: plate packing per printer, the 3MF writer and the show files (`pixelmap/`). Body, diffuser and baffle are material slots, and there is a plates mode and an assembly mode.
 - `src/workbench/`: the system contracts (`SystemCore` + `SystemUI`), the per-system store and the registries. `src/ui/bench/` is the shared canvas, toolbar and keys.
 - `src/sketch/` and `src/ui/sketch/`: the drawing engine (pure geometry, tools, text/SVG import, arrange, generate) and its canvas layer and panel.
 - `src/modules/<system>/`: one folder per Workbench system. `src/modules/strut-node/` is the M4 system. `analyze.ts` covers socket aims, offsets, angle checks, cut lengths, dedupe and the hub split plan. `dataPath.ts` is the chain, `presets.ts` the starting shapes, `build.ts` the geometry. The analysis has no geometry kernel, so the bench and inspector use exactly what the worker builds.
@@ -122,4 +151,4 @@ npm test
 npm run check:geom
 ```
 
-`check:geom` builds every fixture at its defaults, at every min and max, and at every option. It fails on any non-manifold part. Pushes to `main` deploy to GitHub Pages through `.github/workflows/deploy.yml`.
+`check:geom` builds every fixture at its defaults, at every min and max, and at every option. It fails on any non-manifold part. Add catalogue codes to check only those, for example `npm run check:geom -- S1 M8`. Pushes to `main` deploy to GitHub Pages through `.github/workflows/deploy.yml`.
