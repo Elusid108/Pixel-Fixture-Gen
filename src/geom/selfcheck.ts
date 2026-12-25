@@ -7,6 +7,9 @@
  * a small printer (forces splits) and all-min / all-max. Fit is checked against the printer
  * each variant targets, so split parts must come out short enough for it. Systems come from
  * SYSTEM_CORES, so a new system is covered as soon as it is registered.
+ *
+ * Pass catalogue codes to check only those: `npm run check:geom -- S1 M8`. With no codes it
+ * checks everything, which is what CI does.
  */
 import { runBuild } from '../build/runBuild';
 import { declaresFit } from '../fit';
@@ -19,8 +22,17 @@ import { loadManifold } from './manifold';
 const wasm = await loadManifold();
 const printer = getPrinter('bambu-256');
 let failures = 0;
+const only = new Set(process.argv.slice(2).map((c) => c.toUpperCase()));
+const known = new Set([...FIXTURES, ...SYSTEM_CORES].map((x) => x.code.toUpperCase()));
+for (const c of only) {
+  if (known.has(c)) continue;
+  console.error(`No fixture or system has the code ${c}.`);
+  process.exit(1);
+}
+const wanted = (code: string) => !only.size || only.has(code.toUpperCase());
 
 for (const def of FIXTURES) {
+  if (!wanted(def.code)) continue;
   const variants: [string, Params][] = [['defaults', {}]];
   const mins: Params = {};
   const maxs: Params = {};
@@ -60,6 +72,7 @@ for (const def of FIXTURES) {
 
 /* ---- Workbench systems, every preset ---- */
 for (const core of SYSTEM_CORES) {
+  if (!wanted(core.code)) continue;
   const specs = getFixture(core.moduleId).params;
   for (const preset of core.presets) {
     const made = preset.make();
@@ -113,4 +126,4 @@ if (failures) {
   console.error(`\n${failures} failing build(s).`);
   process.exit(1);
 }
-console.log('\nAll fixtures and workbench presets build clean.');
+console.log(only.size ? `\n${[...only].join(', ')} build clean.` : '\nAll fixtures and workbench presets build clean.');
